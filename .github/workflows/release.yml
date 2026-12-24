@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feat/joox-release-ci
+      - feature/joox-apple
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
