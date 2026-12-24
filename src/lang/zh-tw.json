@@ -1348,5 +1348,7 @@
   "user_api_source_url_tip": "填寫該音源腳本的 http(s) 下載位址。歷史匯入的音源不會自動記錄連結，填寫後即可單點更新或啟動時自動更新。",
   "user_api_source_url_invalid": "請輸入有效的 http(s) 連結",
   "user_api_source_url_saved": "更新連結已儲存",
-  "user_api_btn_auto_update": "自動更新"
+  "user_api_btn_auto_update": "自動更新",
+  "plugin_manage_api_settings": "API 設定",
+  "linglan_api_url_invalid": "介面位址必須以 http:// 或 https:// 開頭"
 }

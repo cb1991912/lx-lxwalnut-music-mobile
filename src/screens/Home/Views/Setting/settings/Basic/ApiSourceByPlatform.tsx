@@ -18,6 +18,7 @@ export default memo(() => {
   const defaultApiId = useSettingValue('common.apiSource')
   const bySource = useSettingValue('common.apiSourceBySource')
   const userApis = useUserApiList()
+  const linglanApiEnabled = useSettingValue('common.linglanApiEnabled') !== false
 
   const modeMenus = useMemo(
     () => [
@@ -73,7 +74,7 @@ export default memo(() => {
         ? SOURCES.map((source) => {
             const selectedId = bySource[source] || ''
             const label = selectedId === 'linglan_api'
-              ? 'API（聆澜网关）'
+              ? linglanApiEnabled ? 'API（聆澜）' : '（无）'
               : selectedId
                 ? pluginNameById[selectedId] || '插件已删除'
                 : '跟随默认插件'
@@ -82,7 +83,7 @@ export default memo(() => {
                 <Text>{t(`source_real_${source}`)}</Text>
                 <DorpDownMenu
                   menus={source === 'am'
-                    ? [{ action: 'linglan_api', label: 'API（聆澜网关）' }, ...pluginMenus]
+                    ? [{ action: 'linglan_api', label: linglanApiEnabled ? 'API（聆澜）' : '（无）' }, ...pluginMenus]
                     : pluginMenus}
                   activeId={selectedId}
                   onPress={({ action }) => updateSourcePlugin(source, action)}

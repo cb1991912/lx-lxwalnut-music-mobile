@@ -32,6 +32,8 @@ const defaultSetting: LX.AppSetting = {
   'common.localMusic.blockEnabled': false,
   'common.wy_cookie': '',
   'common.wy_serpapi_key': '',
+  'common.linglanApiEnabled': true,
+  'common.linglanApiUrl': 'https://source.shiqianjiang.cn/api',
   'common.linglanApiKey': '',
   'common.tx_cookie': '',
   'common.tx_cookie_source': '',

@@ -31,7 +31,7 @@ export default memo(() => {
   const menus = [
     { action: 'sourceTest', label: t('setting_basic_source_test_title') },
     { action: 'sort', label: t('plugin_manage_sort') },
-    { action: 'linglanApi', label: t('plugin_manage_linglan_api') },
+    { action: 'linglanApi', label: t('plugin_manage_api_settings') },
   ] as const
 
   const showMenu = useCallback(() => {

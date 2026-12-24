@@ -87,6 +87,8 @@ declare global {
 
       'common.wy_cookie': string
       'common.wy_serpapi_key': string
+      'common.linglanApiEnabled': boolean
+      'common.linglanApiUrl': string
       'common.linglanApiKey': string
       'common.tx_cookie': string
       'common.tx_cookie_source': '' | 'web' | 'native'

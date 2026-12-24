@@ -26,6 +26,13 @@ import type { UserApiAmMeta } from './userApi'
  */
 export const LINGLAN_API_BASE = 'https://source.shiqianjiang.cn/api'
 
+export const getLinglanApiBase = (): string =>
+  String(settingState.setting['common.linglanApiUrl'] ?? LINGLAN_API_BASE)
+    .trim()
+    .replace(/\/+$/, '')
+
+const getLinglanEndpoint = (path: string): string => `${getLinglanApiBase()}${path}`
+
 // Apple Music 全部可用档位一次性展示，实际能否取流以密钥权限为准。
 export const LINGLAN_AM_QUALITYS: LX.Quality[] = ['128k', '320k', 'flac', 'hires', 'atmos']
 
@@ -84,7 +91,7 @@ export const getLinglanMusicUrl = async (
   ).trim()
   if (!songId) throw new Error('歌曲 ID 不存在')
 
-  const { body, statusCode } = await httpFetch(`${LINGLAN_API_BASE}/music/url`, {
+  const { body, statusCode } = await httpFetch(getLinglanEndpoint('/music/url'), {
     params: { source: 'am', songId, quality },
     headers: linglanHeaders(apiKey),
     timeout: 20000,
@@ -276,7 +283,7 @@ const requestTemplate = async (
   musicId: string,
   uri: string
 ): Promise<string> => {
-  const { body, statusCode } = await httpFetch(`${LINGLAN_API_BASE}/music/key`, {
+  const { body, statusCode } = await httpFetch(getLinglanEndpoint('/music/key'), {
     method: 'post',
     headers: linglanHeaders(apiKey),
     timeout: 20000,

@@ -6,6 +6,7 @@ import AnimatedSlideUpPanel, {
 } from '@/components/common/AnimatedSlideUpPanel'
 import Input, { type InputType } from '@/components/common/Input'
 import Text from '@/components/common/Text'
+import Switch from '@/components/common/Switch'
 import { useSettingValue } from '@/store/setting/hook'
 import { useTheme } from '@/store/theme/hook'
 import { useI18n } from '@/lang'
@@ -24,14 +25,18 @@ export default forwardRef<LinglanApiConfigSheetType, {}>((_props, ref) => {
   const theme = useTheme()
   const bottomInset = useBottomInset()
   const savedKey = useSettingValue('common.linglanApiKey')
+  const savedUrl = useSettingValue('common.linglanApiUrl')
+  const enabled = useSettingValue('common.linglanApiEnabled')
 
   const sheetRef = useRef<AnimatedSlideUpPanelType>(null)
   const inputRef = useRef<InputType>(null)
   const [apiKey, setApiKey] = useState('')
+  const [apiUrl, setApiUrl] = useState(LINGLAN_API_BASE)
 
   useImperativeHandle(ref, () => ({
     show() {
       setApiKey(String(savedKey ?? ''))
+      setApiUrl(String(savedUrl || LINGLAN_API_BASE))
       sheetRef.current?.setVisible(true)
     },
   }))
@@ -43,12 +48,19 @@ export default forwardRef<LinglanApiConfigSheetType, {}>((_props, ref) => {
 
   const handleSave = () => {
     const key = apiKey.trim()
+    const url = apiUrl.trim().replace(/\/+$/, '')
     if (!key) {
       toast(t('linglan_api_key_empty'))
       inputRef.current?.focus()
       return
     }
-    updateSetting({ 'common.linglanApiKey': key })
+    try {
+      if (!['http:', 'https:'].includes(new URL(url).protocol)) throw new Error()
+    } catch {
+      toast(t('linglan_api_url_invalid'))
+      return
+    }
+    updateSetting({ 'common.linglanApiKey': key, 'common.linglanApiUrl': url })
     refreshUserApiRoutes()
     toast(t('linglan_api_saved'))
     close()
@@ -73,15 +85,25 @@ export default forwardRef<LinglanApiConfigSheetType, {}>((_props, ref) => {
           },
         ]}
       >
-        <View style={styles.header}>
-          <Text size={16} color={theme['c-font']}>
-            {t('linglan_api_title')}
-          </Text>
+        <View style={[styles.header, styles.headerCloseOnly]}>
           <TouchableOpacity activeOpacity={0.55} onPress={close} style={styles.headerBtn}>
             <Text size={14} color={theme['c-font-label']}>
               {t('close')}
             </Text>
           </TouchableOpacity>
+        </View>
+
+        <View style={styles.toggleRow}>
+          <Text size={14} color={theme['c-font']}>
+            {t('linglan_api_title')}
+          </Text>
+          <Switch
+            value={enabled !== false}
+            onChange={(value) => {
+              updateSetting({ 'common.linglanApiEnabled': value })
+              refreshUserApiRoutes()
+            }}
+          />
         </View>
 
         <Text size={13} color={theme['c-font-label']} style={styles.desc}>
@@ -92,9 +114,18 @@ export default forwardRef<LinglanApiConfigSheetType, {}>((_props, ref) => {
           <Text size={13} color={theme['c-font-label']}>
             {t('linglan_api_url')}
           </Text>
-          <Text size={13} color={theme['c-font']} numberOfLines={1} style={styles.url}>
-            {LINGLAN_API_BASE}
-          </Text>
+          <View
+            style={[styles.inputBox, { backgroundColor: theme['c-primary-input-background'] }]}
+          >
+            <Input
+              value={apiUrl}
+              onChangeText={setApiUrl}
+              placeholder={LINGLAN_API_BASE}
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={{ color: theme['c-font'] }}
+            />
+          </View>
         </View>
 
         <View style={styles.field}>
@@ -159,6 +190,9 @@ const styles = createStyle({
     justifyContent: 'space-between',
     marginBottom: 10,
   },
+  headerCloseOnly: {
+    justifyContent: 'flex-end',
+  },
   headerBtn: {
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -170,8 +204,11 @@ const styles = createStyle({
   field: {
     marginBottom: 12,
   },
-  url: {
-    marginTop: 6,
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
   },
   inputBox: {
     marginTop: 6,

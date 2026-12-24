@@ -102,7 +102,8 @@ export const resolveUserApiAdapter = (
       ? (setting['common.apiSourceBySource'] as Partial<Record<string, string>>)[source]
       : undefined
   if (pinned && pinned !== globalId) {
-    if (pinned === 'linglan_api') return { id: pinned, adapter: undefined, isFallback: false }
+    if (pinned === 'linglan_api' && setting['common.linglanApiEnabled'] !== false)
+      return { id: pinned, adapter: undefined, isFallback: false }
     const pinnedAdapter = runtimes.get(pinned)?.apis[source]
     if (pinnedAdapter) return { id: pinned, adapter: pinnedAdapter, isFallback: false }
     const fallbackAdapter = runtimes.get(globalId)?.apis[source]
