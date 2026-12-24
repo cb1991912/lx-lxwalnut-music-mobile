@@ -31,6 +31,7 @@ const BACKUP_COOKIE_KEYS: Array<keyof LX.AppSetting> = [
   'common.wy_serpapi_key',
   'common.linglanApiKey',
   'common.tx_cookie',
+  'common.tx_cookie_source',
   'common.kg_cookie',
   'common.xiaomi_cookie',
   'common.xiaomi_service_token',

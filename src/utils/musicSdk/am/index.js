@@ -482,7 +482,6 @@ const am = {
   },
 
   getMusicUrl(songInfo, type) {
-    // AM 取流只走内置的聆澜接口，不再回退到 user_api 插件。
     return {
       canceleFn() {},
       promise: getLinglanAmPlayUrl(songInfo, type).then((result) => ({

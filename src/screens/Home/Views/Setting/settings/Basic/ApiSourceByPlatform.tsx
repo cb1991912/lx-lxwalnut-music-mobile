@@ -48,7 +48,7 @@ export default memo(() => {
     if (apiId) next[source] = apiId
     else delete next[source]
     updateSetting({ 'common.apiSourceBySource': next })
-    if (apiId)
+    if (apiId && apiId !== 'linglan_api')
       void setUserApi(apiId)
         .catch(() => {})
         .finally(refreshUserApiRoutes)
@@ -72,12 +72,18 @@ export default memo(() => {
       {mode === 'platform'
         ? SOURCES.map((source) => {
             const selectedId = bySource[source] || ''
-            const label = selectedId ? pluginNameById[selectedId] || '插件已删除' : '跟随默认插件'
+            const label = selectedId === 'linglan_api'
+              ? 'API（聆澜网关）'
+              : selectedId
+                ? pluginNameById[selectedId] || '插件已删除'
+                : '跟随默认插件'
             return (
               <View style={styles.row} key={source}>
                 <Text>{t(`source_real_${source}`)}</Text>
                 <DorpDownMenu
-                  menus={pluginMenus}
+                  menus={source === 'am'
+                    ? [{ action: 'linglan_api', label: 'API（聆澜网关）' }, ...pluginMenus]
+                    : pluginMenus}
                   activeId={selectedId}
                   onPress={({ action }) => updateSourcePlugin(source, action)}
                 >
