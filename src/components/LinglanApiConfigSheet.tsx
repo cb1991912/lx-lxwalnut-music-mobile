@@ -54,9 +54,7 @@ export default forwardRef<LinglanApiConfigSheetType, {}>((_props, ref) => {
       inputRef.current?.focus()
       return
     }
-    try {
-      if (!['http:', 'https:'].includes(new URL(url).protocol)) throw new Error()
-    } catch {
+    if (!/^https?:\/\/[^/?#\s]+(?:\/[^?#\s]*)?$/i.test(url)) {
       toast(t('linglan_api_url_invalid'))
       return
     }
