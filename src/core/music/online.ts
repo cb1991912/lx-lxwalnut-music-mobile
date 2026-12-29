@@ -203,7 +203,7 @@ const getMusicUrlInner = async ({
     await invalidateMusicUrl(currentMusicInfo, targetQuality)
   }
 
-  if (!isRefresh && enableCacheValidation) {
+  if (!isRefresh && enableCacheValidation && currentMusicInfo.source !== 'am') {
     let cachedUrl = await getStoreMusicUrl(currentMusicInfo, targetQuality)
     if (cachedUrl) {
       cachedUrl = normalizeStoredUrl(cachedUrl)

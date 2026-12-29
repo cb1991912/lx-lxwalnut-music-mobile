@@ -1,24 +1,20 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 import Text from '@/components/common/Text'
 import Section from '../../components/Section'
 import SubTitle from '../../components/SubTitle'
-import InputItem from '../../components/InputItem'
 import Button from '../../components/Button'
 import CheckBoxItem from '../../components/CheckBoxItem'
 import SelectRow from '../../components/SelectRow'
-import History from './History'
 import { useI18n } from '@/lang'
 import { useSettingValue } from '@/store/setting/hook'
 import { updateSetting } from '@/core/common'
 import { createStyle, toast } from '@/utils/tools'
 import { dateFormat } from '@/utils/common'
 import { useTheme } from '@/store/theme/hook'
-import { SvgIcon } from '@/components/common/SvgIcon'
-import { getSyncHost } from '@/utils/data'
-import { testConnection, resetClient } from '@/utils/webdav'
 import { manualDownloadBackup, manualUploadBackup } from '@/core/sync/webdavSync'
 import IsEnable from '@/screens/Home/Views/Setting/settings/Sync/IsEnable.tsx'
+import WebDAVConfigDialog, { type WebDAVConfigDialogType } from './WebDAVConfigDialog'
 
 export default memo(() => {
   const t = useI18n()
@@ -32,10 +28,6 @@ export default memo(() => {
   const isSyncThemes = useSettingValue('sync.webdav.syncThemes')
   const isSyncImages = useSettingValue('sync.webdav.syncImages')
   const isSyncCookies = useSettingValue('sync.webdav.syncCookies')
-  const webdavUrl = useSettingValue('sync.webdav.url')
-  const webdavUsername = useSettingValue('sync.webdav.username')
-  const webdavPassword = useSettingValue('sync.webdav.password')
-  const webdavPath = useSettingValue('sync.webdav.path')
   const lastSyncTime = useSettingValue('sync.webdav.lastSyncTimeLists')
   const frequencyOptions = [
     ['realtime', '实时更新'],
@@ -44,14 +36,9 @@ export default memo(() => {
     ['weekly', '每周更新一次'],
   ] as const
 
-  const [isTesting, setIsTesting] = useState(false)
+  const configDialog = useRef<WebDAVConfigDialogType>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
-  const [host, setHost] = useState('')
-
-  useEffect(() => {
-    void getSyncHost().then(setHost)
-  }, [])
 
   const lastSyncTimeStr = useMemo(
     () => (lastSyncTime ? dateFormat(lastSyncTime, 'Y-M-D h:m:s') : '从未'),
@@ -61,20 +48,6 @@ export default memo(() => {
   const setSyncOption = (key: keyof LX.AppSetting) => (enable: boolean) => {
     updateSetting({ [key]: enable })
   }
-
-  const handleTestConnection = useCallback(async () => {
-    if (isTesting) return
-    setIsTesting(true)
-    toast('正在测试连接...')
-    try {
-      await testConnection()
-      toast('连接成功！')
-    } catch (error: any) {
-      toast(`连接失败: ${error.message}`, 'long')
-    } finally {
-      setIsTesting(false)
-    }
-  }, [isTesting])
 
   const handleUpload = useCallback(async () => {
     if (isUploading) return
@@ -95,13 +68,6 @@ export default memo(() => {
       setIsDownloading(false)
     }
   }, [isDownloading])
-
-  const handleWebdavSettingChanged =
-    (key: keyof LX.AppSetting) => (text: string, callback: (value: string) => void) => {
-      updateSetting({ [key]: text })
-      resetClient()
-      callback(text)
-    }
 
   return (
     <Section title={t('setting_sync')} sectionId="setting_sync">
@@ -187,44 +153,9 @@ export default memo(() => {
           </View>
         </View>
 
-        <View style={styles.webdavFields}>
-          <InputItem
-            label={t('setting_sync_webdav_url')}
-            value={webdavUrl}
-            onChanged={handleWebdavSettingChanged('sync.webdav.url')}
-            placeholder="https://example.com/webdav"
-            compact
-            prefix={<SvgIcon name="server" size={20} color={theme['c-font-label']} />}
-          />
-          <InputItem
-            label={t('setting_sync_webdav_username')}
-            value={webdavUsername}
-            onChanged={handleWebdavSettingChanged('sync.webdav.username')}
-            placeholder={t('setting_sync_webdav_username_placeholder')}
-            compact
-            prefix={<SvgIcon name="artist" size={20} color={theme['c-font-label']} />}
-          />
-          <InputItem
-            label={t('setting_sync_webdav_password')}
-            value={webdavPassword}
-            onChanged={handleWebdavSettingChanged('sync.webdav.password')}
-            placeholder={t('setting_sync_webdav_password_placeholder')}
-            compact
-            prefix={<SvgIcon name="sync-password" size={24} color={theme['c-font-label']} />}
-          />
-          <InputItem
-            label={t('setting_sync_webdav_path')}
-            value={webdavPath}
-            onChanged={handleWebdavSettingChanged('sync.webdav.path')}
-            placeholder={t('setting_sync_webdav_path_placeholder')}
-            compact
-            prefix={<SvgIcon name="folder" size={20} color={theme['c-font-label']} />}
-          />
-        </View>
-
         <View style={styles.btnRow}>
-          <Button onPress={handleTestConnection} disabled={isTesting}>
-            {isTesting ? '测试中...' : '测试连接'}
+          <Button onPress={() => configDialog.current?.open()}>
+            {t('setting_sync_webdav_edit_config')}
           </Button>
           <Button onPress={handleUpload} disabled={isUploading}>
             {isUploading ? '上传中...' : '上传所选'}
@@ -239,8 +170,8 @@ export default memo(() => {
         </Text>
       </SubTitle>
 
-      <IsEnable host={host} setHost={setHost} />
-      <History setHost={setHost} />
+      <IsEnable />
+      <WebDAVConfigDialog ref={configDialog} />
     </Section>
   )
 })
@@ -273,9 +204,6 @@ const styles = createStyle({
   },
   syncOptionLabel: {
     flexShrink: 1,
-  },
-  webdavFields: {
-    marginLeft: -20,
   },
   btnRow: {
     flexDirection: 'row',
